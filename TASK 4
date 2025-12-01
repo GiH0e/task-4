@@ -1,0 +1,92 @@
+using System;
+
+public class CM_24_25_PT04
+{
+    public static double[] SystemSolve(double[,] S)
+    {
+        int rows = S.GetLength(0);
+        int cols = S.GetLength(1);
+        int n = cols - 1;
+
+        double[,] A = new double[rows, cols];
+        Array.Copy(S, A, S.Length);
+
+        int r = 0;
+
+        for (int c = 0; c < n && r < rows; c++)
+        {
+            int pivot = r;
+            for (int i = r + 1; i < rows; i++)
+                if (Math.Abs(A[i, c]) > Math.Abs(A[pivot, c]))
+                    pivot = i;
+
+            if (Math.Abs(A[pivot, c]) < 1e-9)
+                continue;
+
+            for (int j = 0; j < cols; j++)
+            {
+                double tmp = A[r, j];
+                A[r, j] = A[pivot, j];
+                A[pivot, j] = tmp;
+            }
+
+            double pivotValue = A[r, c];
+            for (int j = 0; j < cols; j++)
+                A[r, j] /= pivotValue;
+
+            for (int i = 0; i < rows; i++)
+            {
+                if (i != r)
+                {
+                    double factor = A[i, c];
+                    for (int j = 0; j < cols; j++)
+                        A[i, j] -= factor * A[r, j];
+                }
+            }
+
+            r++;
+        }
+
+        for (int i = 0; i < rows; i++)
+        {
+            bool allZero = true;
+            for (int j = 0; j < n; j++)
+                if (Math.Abs(A[i, j]) > 1e-9)
+                {
+                    allZero = false;
+                    break;
+                }
+            if (allZero && Math.Abs(A[i, n]) > 1e-9)
+                return new double[] {};
+        }
+
+        int pivots = 0;
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < n; j++)
+                if (Math.Abs(A[i, j] - 1.0) < 1e-9)
+                {
+                    pivots++;
+                    break;
+                }
+
+        if (pivots < n)
+            return new double[] {};
+
+        double[] solution = new double[n];
+
+        for (int i = 0; i < rows; i++)
+        {
+            int pivotCol = -1;
+            for (int j = 0; j < n; j++)
+                if (Math.Abs(A[i, j] - 1.0) < 1e-9)
+                {
+                    pivotCol = j;
+                    break;
+                }
+            if (pivotCol != -1)
+                solution[pivotCol] = A[i, n];
+        }
+
+        return solution;
+    }
+}
